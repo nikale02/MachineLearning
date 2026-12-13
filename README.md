@@ -34,6 +34,8 @@ La dispensa 11 è intitolata **Neural Networks I**: il portale non presume che i
 
 ## Struttura
 - `index.html` — dashboard e lezioni interattive.
+- `study-guide.html` — guida estesa in 11 capitoli, con formule, esempi svolti e domande d’esame.
+- `study-guide/` — sorgenti Markdown dei capitoli.
 - `materials/machine-learning/` — le 11 dispense PDF originali.
 
 ## Nota tecnica

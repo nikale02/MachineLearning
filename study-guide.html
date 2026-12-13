@@ -1,0 +1,386 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Machine Learning — Guida completa di studio | RWTH</title>
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+:root{--bg:#0b1020;--panel:#131c31;--text:#e9eefb;--muted:#a9b5ce;--accent:#8ab4ff;--line:#283653}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 system-ui,sans-serif}
+header{padding:38px max(22px,calc((100% - 1120px)/2));background:linear-gradient(130deg,#142544,#10182a);border-bottom:1px solid var(--line)}
+main{max-width:1120px;margin:28px auto;padding:0 20px;display:grid;grid-template-columns:260px minmax(0,1fr);gap:24px}
+nav{position:sticky;top:16px;align-self:start;background:var(--panel);padding:18px;border:1px solid var(--line);border-radius:14px;max-height:calc(100vh - 32px);overflow:auto}
+nav a{display:block;color:var(--muted);text-decoration:none;padding:6px 0;font-size:14px}nav a:hover{color:var(--accent)}
+article{min-width:0}.chapter{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(20px,4vw,38px);margin-bottom:20px;scroll-margin-top:16px}
+h1,h2,h3{line-height:1.25}h1{font-size:clamp(28px,5vw,42px);margin:0 0 8px}h2{font-size:26px;margin-top:8px}h3{font-size:19px;color:var(--accent);margin-top:28px}
+p,li{color:#d8e0f0}a{color:var(--accent)}.source{font-size:13px;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:18px}
+blockquote{border-left:3px solid var(--accent);padding:8px 16px;color:var(--muted);margin:14px 0}
+code{background:#0b1325;padding:2px 5px;border-radius:4px}.toplink{color:var(--accent);text-decoration:none}
+@media(max-width:800px){main{grid-template-columns:1fr}nav{position:relative;max-height:none}}
+</style></head><body>
+<header><div style="max-width:1120px;margin:auto"><div style="color:#a9b5ce;font-size:13px;letter-spacing:.12em">RWTH AACHEN · WINTERSEMESTER 2026/27</div><h1>Machine Learning — Guida di studio</h1><p style="color:#c4cee2;margin:0">11 capitoli basati sulle 11 dispense caricate. Teoria, formule, esempi svolti e domande d'esame.</p></div></header>
+<main><nav><b>Indice dei capitoli</b><a href="#c1">01. Introduzione al Machine Learning</a><a href="#c2">02. Bayes Decision Theory</a><a href="#c3">03. Probability Density Estimation I</a><a href="#c4">04. Probability Density Estimation II</a><a href="#c5">05. Probability Density Estimation III</a><a href="#c6">06. Linear Discriminants</a><a href="#c7">07. Linear Regression</a><a href="#c8">08. Logistic Regression</a><a href="#c9">09. Support Vector Machines I — Maximum Margin</a><a href="#c10">10. Support Vector Machines II — Soft Margin e Kernel</a><a href="#c11">11. Neural Networks I — Fondamenti</a><hr style="border-color:var(--line)"><a href="index.html">← Torna al portale interattivo</a></nav><article>
+<div class="chapter"><h2>Come usare questa guida</h2><p>Studia ogni capitolo insieme alla dispensa PDF originale collegata in alto. Le spiegazioni sono appunti rielaborati per facilitare lo studio; la formulazione, la notazione e gli eventuali dettagli richiesti all'esame vanno verificati sulle slide originali. Gli esempi sono didattici e non sono esercizi/soluzioni ufficiali RWTH.</p><p><b>Metodo:</b> leggi la teoria, ricostruisci a mano le formule, risolvi l'esempio senza guardare, poi rispondi alle domande d'esame.</p></div>
+<section class="chapter" id="c1"><div class="source">Dispensa sorgente: <a href="materials/machine-learning/ml26-part01-intro.pdf">ml26-part01-intro.pdf</a></div><blockquote>
+<p>Appunti di studio in italiano, costruiti sulle dispense RWTH caricate. Le spiegazioni e gli esempi didattici sono rielaborazioni; non sono soluzioni ufficiali.</p>
+</blockquote>
+<h2>Obiettivo e definizione</h2>
+<p>La lezione introduce lo <strong>statistical machine learning</strong> come insieme di principi, metodi e algoritmi che apprendono dai dati osservati per fare predizioni. Il punto centrale non è memorizzare gli esempi, ma stimare una regola che generalizzi a osservazioni non viste.</p>
+<h2>Tipi di problema</h2>
+<ul>
+<li><strong>Classificazione</strong>: la variabile target (y) è discreta (per esempio classe A/B/C).</li>
+<li><strong>Regressione</strong>: (y) è continua (per esempio una misura numerica).</li>
+<li><strong>Apprendimento supervisionato</strong>: si osservano coppie ((x_n,y_n)).</li>
+<li><strong>Apprendimento non supervisionato</strong>: si osservano (x_n), senza etichette; si cercano struttura, gruppi o densità.</li>
+</ul>
+<h2>Notazione di base</h2>
+<p>Un dataset supervisionato è (D={(x_n,y_n)}_{n=1}^N), con (x_n\in\mathbb R^D). Un modello parametrico è una funzione (f(x;w)), dove (w) raccoglie i parametri da apprendere. L'addestramento sceglie (w) usando il dataset; la valutazione deve misurare il comportamento su dati distinti.</p>
+<h2>Probabilità come linguaggio dell'incertezza</h2>
+<p>Per eventi (A,B), (P(A\cup B)=P(A)+P(B)-P(A\cap B)). La probabilità condizionata è (P(A\mid B)=P(A\cap B)/P(B)), se (P(B)&gt;0). La regola del prodotto (P(A,B)=P(A\mid B)P(B)) e la marginalizzazione collegano distribuzioni congiunte e marginali. Bayes inverte il condizionamento:
+[
+P(A\mid B)=\frac{P(B\mid A)P(A)}{P(B)}.
+]</p>
+<h2>Aspetti da saper spiegare all'esame</h2>
+<ol>
+<li>Differenza tra classificazione e regressione, con un esempio per ciascuna.</li>
+<li>Che cosa distingue supervisionato e non supervisionato.</li>
+<li>Perché la performance sul training set non è sufficiente a dimostrare generalizzazione.</li>
+<li>Significato di prior, likelihood e posterior nella formula di Bayes.</li>
+</ol>
+<h2>Esempio svolto</h2>
+<p>Un filtro antispam osserva un vettore (x) di caratteristiche di un messaggio e predice (y\in{\text{spam},\text{non-spam}}): è classificazione supervisionata. Se invece il sistema riceve soltanto vettori di messaggi e deve scoprire gruppi di messaggi simili, il compito è non supervisionato.</p>
+<h2>Autoverifica con soluzione</h2>
+<p><strong>Domanda:</strong> prevedere il prezzo di una casa è classificazione o regressione?<br />
+<strong>Soluzione:</strong> regressione, perché il target è numerico continuo. Assegnare invece la casa a una fascia discreta (bassa/media/alta) sarebbe classificazione.</p>
+</section><section class="chapter" id="c2"><div class="source">Dispensa sorgente: <a href="materials/machine-learning/ml26-part02-bayes-decision-theory.pdf">ml26-part02-bayes-decision-theory.pdf</a></div><blockquote>
+<p>Appunti di studio in italiano, costruiti sulle dispense RWTH caricate. Le spiegazioni e gli esempi didattici sono rielaborazioni; non sono soluzioni ufficiali.</p>
+</blockquote>
+<h2>Ripasso probabilistico</h2>
+<p>Per variabili discrete, (P(X=x)) assegna massa ai valori. Per variabili continue si usa una densità (p(x)), con (p(x)\ge0) e (\int p(x),dx=1). La probabilità di una regione (R) è (\int_Rp(x),dx), non il valore puntuale della densità. L'attesa è (\mathbb E[X]=\int xp(x),dx); la varianza è (\mathrm{Var}(X)=\mathbb E[(X-\mu)^2]). La covarianza multivariata è (\Sigma=\mathbb E[(X-\mu)(X-\mu)^T]).</p>
+<h2>Classificazione bayesiana</h2>
+<p>Sia (C_k) una classe e (x) l'osservazione. Bayes dà
+[
+p(C_k\mid x)=\frac{p(x\mid C_k)P(C_k)}{p(x)},\qquad
+p(x)=\sum_jp(x\mid C_j)P(C_j).
+]
+Il prior (P(C_k)) descrive la probabilità prima di osservare (x); la likelihood (p(x\mid C_k)) descrive quanto è plausibile l'osservazione sotto la classe; il posterior combina le due.</p>
+<h2>Minimo tasso di errore</h2>
+<p>Con costi di errore uguali, si sceglie la classe con posterior massimo:
+[
+\hat k(x)=\arg\max_k p(C_k\mid x).
+]
+Per due classi, la frontiera decisionale è il luogo in cui i due posterior sono uguali. Le regioni ai lati assegnano l'osservazione alla classe con posterior maggiore.</p>
+<h2>Decisioni con loss non uniforme</h2>
+<p>La scelta ottima minimizza il rischio condizionato:
+[
+R(\alpha_j\mid x)=\sum_k L_{kj}p(C_k\mid x),\qquad
+\alpha^*(x)=\arg\min_j R(\alpha_j\mid x).
+]
+(L_{kj}) è il costo di prendere la decisione (j) quando la verità è (k). Se un falso negativo è molto più costoso di un falso positivo, la soglia ottima cambia: non basta scegliere sempre il posterior più alto.</p>
+<h2>Funzioni discriminanti</h2>
+<p>Si può rappresentare la decisione tramite funzioni (g_k(x)), scegliendo (\arg\max_k g_k(x)). Una scelta equivalente ai posterior è (g_k(x)=\log p(x\mid C_k)+\log P(C_k)), perché il denominatore (p(x)) è comune a tutte le classi.</p>
+<h2>Esempio svolto: soglia con costi</h2>
+<p>Due classi: malato (C_1), sano (C_2). Decisioni: segnalare malato (\alpha_1), dichiarare sano (\alpha_2). Sia (L_{12}=10) (mancare un malato), (L_{21}=1) (falso allarme), costi corretti zero. Rischi:
+(R(\alpha_1\mid x)=p(C_2\mid x)) e (R(\alpha_2\mid x)=10p(C_1\mid x)).
+Segnalo malato quando (p(C_2\mid x)&lt;10p(C_1\mid x)), cioè (p(C_1\mid x)&gt;1/11). Il costo asimmetrico abbassa la soglia rispetto a 1/2.</p>
+<h2>Errori tipici</h2>
+<ul>
+<li>Confondere (p(x\mid C_k)) con (p(C_k\mid x)).</li>
+<li>Trattare una densità continua come probabilità puntuale.</li>
+<li>Usare la regola MAP anche quando la loss è asimmetrica.</li>
+</ul>
+<h2>Domanda d'esame</h2>
+<p>Spiega perché la regola MAP minimizza il tasso di errore solo quando gli errori hanno costo uguale. La risposta deve partire dal rischio condizionato e mostrare che, con loss 0-1, minimizzare il rischio equivale a massimizzare il posterior.</p>
+</section><section class="chapter" id="c3"><div class="source">Dispensa sorgente: <a href="materials/machine-learning/ml26-part03-pde1.pdf">ml26-part03-pde1.pdf</a></div><blockquote>
+<p>Appunti di studio in italiano, costruiti sulle dispense RWTH caricate. Le spiegazioni e gli esempi didattici sono rielaborazioni; non sono soluzioni ufficiali.</p>
+</blockquote>
+<h2>Problema</h2>
+<p>La classificazione bayesiana richiede (p(x\mid C_k)). Quando la distribuzione non è nota, occorre stimarla dai campioni. La lezione introduce modelli parametrici, stima dei parametri e approcci bayesiani/frequentisti.</p>
+<h2>Stima parametrica e maximum likelihood</h2>
+<p>Si assume una famiglia (p(x\mid\theta)). Per campioni indipendenti (x_1,\ldots,x_N), la likelihood è
+[
+L(\theta)=\prod_{n=1}^Np(x_n\mid\theta),\quad
+\ell(\theta)=\sum_{n=1}^N\log p(x_n\mid\theta).
+]
+La stima ML è (\hat\theta_{ML}=\arg\max_\theta\ell(\theta)). Il log trasforma prodotti in somme e migliora la stabilità numerica.</p>
+<h2>Caso gaussiano</h2>
+<p>Per (x_n\in\mathbb R^D), con media (\mu) e covarianza (\Sigma):
+[
+p(x)=\frac{1}{(2\pi)^{D/2}|\Sigma|^{1/2}}
+\exp\left[-\frac12(x-\mu)^T\Sigma^{-1}(x-\mu)\right].
+]
+La media ML è (\hat\mu=\frac1N\sum_nx_n). La covarianza ML è (\hat\Sigma=\frac1N\sum_n(x_n-\hat\mu)(x_n-\hat\mu)^T). Le superfici a densità costante sono ellissoidi; la forma dipende da (\Sigma).</p>
+<h2>Frequentista e bayesiano</h2>
+<p>Nella vista frequentista (\theta) è un parametro fisso ignoto e si stima da dati ripetuti. Nella vista bayesiana si assegna una distribuzione prior (p(\theta)), poi:
+[
+p(\theta\mid D)\propto p(D\mid\theta)p(\theta).
+]
+Il risultato bayesiano è una distribuzione sui parametri, non soltanto un singolo valore.</p>
+<h2>Da ricordare</h2>
+<ul>
+<li>ML massimizza la probabilità dei dati osservati sotto il modello.</li>
+<li>Una covarianza piena descrive correlazioni e orientamento; una covarianza diagonale assume assenza di correlazione tra coordinate.</li>
+<li>Pochi dati rispetto alla dimensionalità possono rendere instabile la stima di (\Sigma).</li>
+</ul>
+<h2>Esempio svolto</h2>
+<p>Dati scalari (1,2,3): (\hat\mu=2). La varianza ML è (((1-2)^2+(2-2)^2+(3-2)^2)/3=2/3). La stima campionaria non distorta userebbe (N-1) al denominatore: non confondere i due stimatori.</p>
+<h2>Autoverifica</h2>
+<p>Perché il denominatore della covarianza ML è (N) e non (N-1)? Perché si sta massimizzando la likelihood del modello gaussiano. La correzione (N-1) è uno stimatore non distorto della varianza in un diverso criterio.</p>
+</section><section class="chapter" id="c4"><div class="source">Dispensa sorgente: <a href="materials/machine-learning/ml26-part04-pde2.pdf">ml26-part04-pde2.pdf</a></div><blockquote>
+<p>Appunti di studio in italiano, costruiti sulle dispense RWTH caricate. Le spiegazioni e gli esempi didattici sono rielaborazioni; non sono soluzioni ufficiali.</p>
+</blockquote>
+<h2>Kernel density estimation</h2>
+<p>La stima non parametrica costruisce una densità direttamente dai campioni, senza fissare una forma parametrica globale. Una forma standard è
+[
+\hat p(x)=\frac1{Nh^D}\sum_{n=1}^NK\left(\frac{x-x_n}{h}\right),
+]
+dove (K) è il kernel, (h) la bandwidth e (D) la dimensionalità. Con kernel gaussiano ogni campione contribuisce con una campana; la stima è la somma normalizzata dei contributi.</p>
+<h2>Ruolo della bandwidth</h2>
+<ul>
+<li>(h) piccolo: stima molto locale, variabile e potenzialmente sovradattata.</li>
+<li>(h) grande: stima liscia, ma può cancellare strutture e picchi reali.
+La scelta di (h) è un compromesso tra bias e varianza. La normalizzazione (h^{-D}) mantiene l'integrale della densità pari a uno quando il kernel è normalizzato.</li>
+</ul>
+<h2>k-nearest-neighbour density estimation</h2>
+<p>Per un punto (x), si considera il raggio (r_k(x)) necessario a includere i (k) vicini più prossimi. Una stima intuitiva è
+[
+\hat p(x)\approx \frac{k}{N,V_D(r_k(x))},
+]
+dove (V_D(r)) è il volume della regione D-dimensionale. Il volume è adattivo: piccolo in zone dense, grande in zone sparse. (k) controlla la scala di smoothing.</p>
+<h2>Parzen window e k-NN</h2>
+<p>Parzen usa una finestra di dimensione fissata e conta quanti campioni vi cadono; k-NN fissa il numero di vicini e lascia variare il volume. Entrambi sono sensibili alla dimensionalità: in spazi alti il volume cresce rapidamente e i dati diventano radi.</p>
+<h2>Esempio numerico</h2>
+<p>In una dimensione, se (N=100), (k=5) e il raggio al quinto vicino è (r=0.2), l'intervallo simmetrico ha lunghezza (2r=0.4). La stima locale è (5/(100\cdot0.4)=0.125). È un'approssimazione basata sul volume dell'intorno.</p>
+<h2>Domande d'esame</h2>
+<ol>
+<li>Confronta bandwidth fissa e numero di vicini fisso.</li>
+<li>Descrivi l'effetto di aumentare (h) o (k).</li>
+<li>Perché KDE e k-NN soffrono la dimensionalità elevata?</li>
+</ol>
+</section><section class="chapter" id="c5"><div class="source">Dispensa sorgente: <a href="materials/machine-learning/ml26-part05-pde3.pdf">ml26-part05-pde3.pdf</a></div><blockquote>
+<p>Appunti di studio in italiano, costruiti sulle dispense RWTH caricate. Le spiegazioni e gli esempi didattici sono rielaborazioni; non sono soluzioni ufficiali.</p>
+</blockquote>
+<h2>Mixture of Gaussians</h2>
+<p>Una miscela gaussiana rappresenta una densità come somma pesata di componenti:
+[
+p(x)=\sum_{k=1}^K\pi_k\mathcal N(x\mid\mu_k,\Sigma_k),\quad
+\pi_k\ge0,\quad\sum_k\pi_k=1.
+]
+Le componenti possono modellare gruppi o modi differenti. La variabile latente (z_n) indica quale componente ha generato (x_n).</p>
+<h2>Perché la stima diretta è difficile</h2>
+<p>L'assegnazione della componente non è osservata. La likelihood marginale contiene una somma:
+[
+\ell(\theta)=\sum_n\log\left(\sum_k\pi_k\mathcal N(x_n\mid\mu_k,\Sigma_k)\right),
+]
+e il log della somma rende l'ottimizzazione non lineare. La lezione introduce il metodo Expectation-Maximization (EM).</p>
+<h2>EM: schema concettuale</h2>
+<p><strong>E-step:</strong> calcolare le responsabilità, cioè le probabilità posteriori di appartenenza:
+[
+\gamma_{nk}=\frac{\pi_k\mathcal N(x_n\mid\mu_k,\Sigma_k)}
+{\sum_j\pi_j\mathcal N(x_n\mid\mu_j,\Sigma_j)}.
+]
+<strong>M-step:</strong> aggiornare parametri usando responsabilità come pesi:
+[
+N_k=\sum_n\gamma_{nk},\quad
+\mu_k=\frac1{N_k}\sum_n\gamma_{nk}x_n,\quad
+\pi_k=\frac{N_k}{N}.
+]
+La covarianza aggiornata è (\Sigma_k=\frac1{N_k}\sum_n\gamma_{nk}(x_n-\mu_k)(x_n-\mu_k)^T). Si alternano i passi fino a convergenza.</p>
+<h2>Singolarità e regolarizzazione</h2>
+<p>Una componente può collassare su un singolo punto: la covarianza tende a diventare singolare e la likelihood può crescere senza limite. La lezione evidenzia la necessità di regolarizzare, ad esempio imponendo un limite inferiore agli autovalori o aggiungendo (\epsilon I) alla covarianza. Questa è una salvaguardia numerica/modellistica, non un dettaglio opzionale.</p>
+<h2>Classificazione con modelli generativi</h2>
+<p>Una volta stimate (p(x\mid C_k)) e i prior, si applica Bayes per ottenere i posterior e si decide con la regola bayesiana. La lezione collega inoltre k-NN alla classificazione: si assegna la classe prevalente tra i vicini, con (k=1) molto sensibile al rumore.</p>
+<h2>Esempio EM semplificato</h2>
+<p>Se un punto ha responsabilità (0.8) per la componente 1 e (0.2) per la 2, contribuisce all'aggiornamento della media della prima con peso quattro volte maggiore. Le responsabilità non sono etichette rigide: un campione può contribuire a più componenti.</p>
+<h2>Da saper fare</h2>
+<p>Calcolare responsabilità, aggiornare pesi e medie, spiegare perché EM è alternato e descrivere la singolarità della covarianza.</p>
+</section><section class="chapter" id="c6"><div class="source">Dispensa sorgente: <a href="materials/machine-learning/ml26-part06-linear-discriminants.pdf">ml26-part06-linear-discriminants.pdf</a></div><blockquote>
+<p>Appunti di studio in italiano, costruiti sulle dispense RWTH caricate. Le spiegazioni e gli esempi didattici sono rielaborazioni; non sono soluzioni ufficiali.</p>
+</blockquote>
+<h2>Funzioni discriminanti</h2>
+<p>Un classificatore discriminativo apprende direttamente una funzione (g_k(x)) per ciascuna classe e assegna (x) a (\arg\max_k g_k(x)). Per due classi si può usare (g(x)=w^Tx+w_0): la frontiera (g(x)=0) è un iperpiano.</p>
+<h2>Classificazione least-squares</h2>
+<p>Rappresentiamo i target con vettori (per esempio codifica one-hot) e cerchiamo una trasformazione lineare (y(x)=W^T\tilde x), dove (\tilde x) include il bias. Minimizzando l'errore quadratico:
+[
+E(W)=\frac12\sum_{n=1}^N|W^T\tilde x_n-t_n|^2.
+]
+In forma matriciale, con matrice di progetto (X) e target (T), la soluzione ai minimi quadrati è (W=(X^TX)^{-1}X^TT), quando l'inversa esiste; più in generale si usa la pseudoinversa o una soluzione numericamente stabile.</p>
+<h2>Limiti dell'approccio</h2>
+<p>Il quadratico penalizza la distanza numerica dai target, non direttamente la correttezza della classe. Un punto classificato correttamente ma lontano dal target può contribuire molto; un errore di classificazione può non essere penalizzato in modo coerente con la sua gravità. Inoltre la frontiera resta lineare nello spazio delle feature originali.</p>
+<h2>Discriminanti generalizzati</h2>
+<p>Si introducono funzioni di base (\phi_j(x)) e si applica il modello lineare nello spazio trasformato:
+[
+y(x)=W^T\phi(x).
+]
+Il modello è lineare nei parametri (W), ma può produrre frontiere non lineari rispetto a (x). La scelta delle feature di base determina la flessibilità.</p>
+<h2>Analisi dell'errore</h2>
+<p>La lezione confronta errore quadratico e errore ideale di misclassificazione: quest'ultimo è legato alla decisione discreta, ma è non differenziabile e difficile da ottimizzare direttamente. L'errore quadratico è comodo da ottimizzare, ma è un surrogate.</p>
+<h2>Esempio</h2>
+<p>Per due feature (x=(x_1,x_2)), (g(x)=2x_1-x_2-1). La frontiera è (2x_1-x_2-1=0). Il punto ((1,0)) dà (g=1), mentre ((0,0)) dà (g=-1); i due punti finiscono su lati opposti.</p>
+<h2>Domande d'esame</h2>
+<p>Deriva la soluzione least-squares a partire da (E(W)), spiega il ruolo del bias e distingui linearità nei parametri da linearità nelle feature originali.</p>
+</section><section class="chapter" id="c7"><div class="source">Dispensa sorgente: <a href="materials/machine-learning/ml26-part07-linear-regression.pdf">ml26-part07-linear-regression.pdf</a></div><blockquote>
+<p>Appunti di studio in italiano, costruiti sulle dispense RWTH caricate. Le spiegazioni e gli esempi didattici sono rielaborazioni; non sono soluzioni ufficiali.</p>
+</blockquote>
+<h2>Modello</h2>
+<p>La regressione lineare predice un target continuo:
+[
+y(x,w)=w_0+\sum_{j=1}^Dw_jx_j=w^T\tilde x.
+]
+Con basi (\phi(x)), (y(x,w)=w^T\phi(x)): il modello rimane lineare nei parametri.</p>
+<h2>Least squares</h2>
+<p>Per osservazioni ((x_n,t_n)), si minimizza
+[
+E(w)=\frac12\sum_{n=1}^N(t_n-w^T\phi(x_n))^2.
+]
+Con matrice di progetto (\Phi), la soluzione normale è
+[
+w_{ML}=(\Phi^T\Phi)^{-1}\Phi^Tt
+]
+se la matrice è invertibile. In pratica si preferiscono QR/SVD o solver stabili invece di calcolare esplicitamente l'inversa.</p>
+<h2>Overfitting</h2>
+<p>Aumentando la complessità del modello, l'errore di training tende a diminuire, ma l'errore su dati non visti può aumentare. Il modello si adatta anche al rumore. La complessità va controllata e la valutazione deve usare dati non impiegati per il fit.</p>
+<h2>Regularizzazione e ridge</h2>
+<p>La ridge regression aggiunge una penalità L2:
+[
+E_\lambda(w)=\frac12|\Phi w-t|^2+\frac\lambda2|w|^2,
+\quad
+w=(\Phi^T\Phi+\lambda I)^{-1}\Phi^Tt.
+]
+La penalità riduce la magnitudine dei pesi e stabilizza il problema. Spesso il bias non viene penalizzato: ciò dipende dalla convenzione adottata.</p>
+<h2>Bias-variance tradeoff</h2>
+<p>L'errore atteso si può scomporre concettualmente in bias al quadrato, varianza e rumore irriducibile. Modelli troppo semplici hanno bias alto; modelli troppo flessibili possono avere varianza alta. La regolarizzazione controlla la flessibilità effettiva.</p>
+<h2>Esempio svolto</h2>
+<p>Dati (x=(0,1,2)), (t=(1,3,5)). Il modello (y=w_0+w_1x) è esattamente (w_0=1,w_1=2), quindi residui nulli. Se si aggiungono molte basi polinomiali, il training error può restare nullo ma la previsione fuori dall'intervallo osservato può diventare instabile; ridge riduce pesi grandi.</p>
+<h2>Domande d'esame</h2>
+<ol>
+<li>Scrivi la funzione obiettivo e deriva le equazioni normali.</li>
+<li>Spiega overfitting con riferimento a training e test.</li>
+<li>Interpreta (\lambda) in ridge regression.</li>
+<li>Spiega bias, varianza e rumore irriducibile.</li>
+</ol>
+</section><section class="chapter" id="c8"><div class="source">Dispensa sorgente: <a href="materials/machine-learning/ml26-part08-logistic-regression.pdf">ml26-part08-logistic-regression.pdf</a></div><blockquote>
+<p>Appunti di studio in italiano, costruiti sulle dispense RWTH caricate. Le spiegazioni e gli esempi didattici sono rielaborazioni; non sono soluzioni ufficiali.</p>
+</blockquote>
+<h2>Probabilità discriminativa</h2>
+<p>Per classificazione binaria si modella il posterior con la sigmoid:
+[
+\sigma(a)=\frac1{1+e^{-a}},\quad
+p(C_1\mid x)=\sigma(w^T\phi(x)).
+]
+La decisione a soglia (0.5) equivale a (w^T\phi(x)&gt;0), ma la soglia può cambiare se i costi sono asimmetrici.</p>
+<h2>Log-odds</h2>
+<p>[
+\log\frac{p(C_1\mid x)}{1-p(C_1\mid x)}=w^T\phi(x).
+]
+Il modello è lineare nei log-odds, non direttamente nella probabilità. La sigmoid trasforma qualsiasi numero reale in un valore tra 0 e 1.</p>
+<h2>Cross-entropy</h2>
+<p>Per target (t_n\in{0,1}) e predizione (y_n):
+[
+E(w)=-\sum_n[t_n\log y_n+(1-t_n)\log(1-y_n)].
+]
+Questa è la negative log-likelihood di Bernoulli. Penalizza fortemente predizioni sicure ma sbagliate e si adatta alla natura probabilistica del problema.</p>
+<h2>Gradiente</h2>
+<p>Per il modello logistico con feature (\phi_n), il gradiente è
+[
+\nabla E(w)=\sum_n(y_n-t_n)\phi_n.
+]
+Il gradient descent aggiorna (w^{(new)}=w^{(old)}-\eta\nabla E(w)). Il learning rate (\eta) troppo alto può causare divergenza/oscillazioni; troppo basso rallenta la convergenza.</p>
+<h2>Ottimizzazione di secondo ordine</h2>
+<p>Newton-Raphson usa gradiente e Hessiana:
+[
+w_{new}=w_{old}-H^{-1}\nabla E(w).
+]
+Per la logistic regression, la Hessiana ha forma (\Phi^TR\Phi), con (R) diagonale e termini (y_n(1-y_n)). IRLS riformula iterativamente l'aggiornamento come un problema pesato ai minimi quadrati. È più informativo del solo gradiente ma richiede calcoli più costosi.</p>
+<h2>Esempio</h2>
+<p>Se (a=0), (\sigma(a)=0.5). Se (a=\ln 3), (\sigma(a)=3/4=0.75). Il logit è (\ln(y/(1-y))): per (y=0.75) vale (\ln3).</p>
+<h2>Da saper spiegare</h2>
+<p>Perché cross-entropy è coerente con la likelihood Bernoulli; differenza tra gradient descent e Newton/IRLS; ruolo della soglia e interpretazione dei log-odds.</p>
+</section><section class="chapter" id="c9"><div class="source">Dispensa sorgente: <a href="materials/machine-learning/ml26-part09-svms1.pdf">ml26-part09-svms1.pdf</a></div><blockquote>
+<p>Appunti di studio in italiano, costruiti sulle dispense RWTH caricate. Le spiegazioni e gli esempi didattici sono rielaborazioni; non sono soluzioni ufficiali.</p>
+</blockquote>
+<h2>Margine geometrico</h2>
+<p>Per dati binari (t_n\in{-1,+1}), un iperpiano è (w^Tx+b=0). La distanza firmata di un punto dall'iperpiano è ((w^Tx+b)/|w|). La classificazione corretta richiede (t_n(w^Tx_n+b)&gt;0).</p>
+<h2>Formulazione hard-margin</h2>
+<p>La scala di (w,b) è arbitraria, quindi si normalizza il vincolo al margine:
+[
+\min_{w,b}\frac12|w|^2
+\quad\text{s.t.}\quad
+t_n(w^Tx_n+b)\ge1\ \forall n.
+]
+Minimizzare (|w|^2) massimizza il margine geometrico, pari a (1/|w|) per ciascun lato (larghezza complessiva (2/|w|)). I punti che toccano il margine sono i support vectors.</p>
+<h2>Lagrangiana e duale</h2>
+<p>Si introducono moltiplicatori (\alpha_n\ge0):
+[
+\mathcal L=\frac12|w|^2-\sum_n\alpha_n[t_n(w^Tx_n+b)-1].
+]
+Le condizioni di stazionarietà danno (w=\sum_n\alpha_nt_nx_n) e (\sum_n\alpha_nt_n=0). Sostituendo:
+[
+\max_\alpha \sum_n\alpha_n-\frac12\sum_{n,m}\alpha_n\alpha_mt_nt_mx_n^Tx_m
+]
+soggetto a (\alpha_n\ge0) e (\sum_n\alpha_nt_n=0). Il duale dipende dai dati tramite prodotti scalari.</p>
+<h2>Sparsità</h2>
+<p>Dalle condizioni KKT, solo punti con (\alpha_n&gt;0) contribuiscono a (w): sono i support vectors. Questo spiega la soluzione sparsa e perché molti punti lontani dal margine non determinano direttamente il confine.</p>
+<h2>Esempio geometrico</h2>
+<p>Se (w=(3,4)), (|w|=5). Un punto con (w^Tx+b=10) ha distanza firmata (10/5=2) dal piano. Il margine normalizzato associato al vincolo (t(w^Tx+b)=1) è (1/5).</p>
+<h2>Attenzione</h2>
+<p>Hard-margin richiede separabilità lineare perfetta. Se anche un solo punto è non separabile, il problema vincolato può non avere soluzione ammissibile: serve soft-margin (lezione successiva).</p>
+</section><section class="chapter" id="c10"><div class="source">Dispensa sorgente: <a href="materials/machine-learning/ml26-part10-svms2.pdf">ml26-part10-svms2.pdf</a></div><blockquote>
+<p>Appunti di studio in italiano, costruiti sulle dispense RWTH caricate. Le spiegazioni e gli esempi didattici sono rielaborazioni; non sono soluzioni ufficiali.</p>
+</blockquote>
+<h2>Soft-margin SVM</h2>
+<p>Per tollerare violazioni si introducono slack (\xi_n\ge0):
+[
+\min_{w,b,\xi}\frac12|w|^2+C\sum_n\xi_n
+\quad\text{s.t.}\quad
+t_n(w^Tx_n+b)\ge1-\xi_n.
+]
+(C) controlla il compromesso tra margine ampio e penalità per violazioni. (C) grande penalizza molto le violazioni; (C) piccolo consente più violazioni in cambio di maggiore regolarizzazione.</p>
+<h2>Hinge loss</h2>
+<p>La stessa idea si scrive come minimizzazione di
+[
+\frac12|w|^2+C\sum_n\max(0,1-t_n(w^Tx_n+b)).
+]
+La hinge loss è zero quando il punto è correttamente classificato oltre il margine; cresce linearmente per punti dentro il margine o classificati male.</p>
+<h2>Duale e kernel trick</h2>
+<p>Nel duale compaiono solo prodotti scalari (x_n^Tx_m). Si sostituiscono con un kernel (K(x_n,x_m)=\phi(x_n)^T\phi(x_m)), equivalente a calcolare il prodotto scalare in uno spazio di feature trasformato senza costruire esplicitamente (\phi(x)).</p>
+<p>Esempi:</p>
+<ul>
+<li>lineare: (K(x,z)=x^Tz);</li>
+<li>polinomiale: (K(x,z)=(x^Tz+c)^d), con condizioni appropriate sui parametri;</li>
+<li>gaussiano/RBF: (K(x,z)=\exp(-|x-z|^2/(2\sigma^2))).</li>
+</ul>
+<h2>Quando un kernel è valido</h2>
+<p>Un kernel deve generare matrici di Gram positive semidefinite per insiemi finiti di punti. La validità non deriva soltanto dal fatto che la formula restituisca numeri positivi: è una proprietà matriciale. La lezione discute anche costruzioni/combinazioni di kernel validi.</p>
+<h2>Esempio di hinge loss</h2>
+<p>Con (t=+1) e score (f(x)=0.4), la loss è (\max(0,1-0.4)=0.6). Con score (1.3), è zero. Con (t=-1), score (f=0.4), il margine (tf=-0.4), loss (1.4).</p>
+<h2>Confronto concettuale</h2>
+<p>Logistic regression produce probabilità tramite sigmoid e cross-entropy; SVM ottimizza margine e hinge loss. La decisione SVM è uno score discriminante, non una probabilità calibrata per definizione.</p>
+</section><section class="chapter" id="c11"><div class="source">Dispensa sorgente: <a href="materials/machine-learning/ml26-part11-neural-networks.pdf">ml26-part11-neural-networks.pdf</a></div><blockquote>
+<p>Appunti di studio in italiano, costruiti sulle dispense RWTH caricate. Le spiegazioni e gli esempi didattici sono rielaborazioni; non sono soluzioni ufficiali.</p>
+</blockquote>
+<h2>Perceptron e reti</h2>
+<p>La lezione 11 introduce le basi delle reti neurali artificiali e il loro sviluppo storico, quindi presenta funzioni di errore e Stochastic Gradient Descent. Un neurone calcola una combinazione affine (a=w^Tx+b) e la trasforma con un'attivazione (h=\varphi(a)). Una rete compone più trasformazioni di questo tipo.</p>
+<h2>Perché non basta una trasformazione lineare</h2>
+<p>La composizione di soli strati lineari resta lineare. Le funzioni di attivazione non lineari permettono alla rete di rappresentare mappe non lineari e confini decisionali complessi.</p>
+<h2>Funzioni di attivazione</h2>
+<p>Esempi comuni per comprendere i fondamenti:</p>
+<ul>
+<li>sigmoid (\sigma(a)=1/(1+e^{-a}));</li>
+<li>tanh;</li>
+<li>ReLU (\max(0,a)).
+Le slide della lezione sono l'introduzione alle reti; non vanno interpretate come copertura completa di CNN, RNN o Transformers, che compaiono come temi più ampi nel course outline.</li>
+</ul>
+<h2>Funzioni di errore e hinge</h2>
+<p>La lezione riprende la hinge loss e la confronta con errore quadratico e cross-entropy. Hinge loss è non differenziabile nel punto di raccordo, ma ammette subgradienti. Il criterio scelto influenza l'ottimizzazione e il tipo di predizione.</p>
+<h2>Stochastic Gradient Descent</h2>
+<p>Il gradient descent batch calcola il gradiente sull'intero dataset. SGD aggiorna i parametri usando un esempio o un mini-batch:
+[
+w_{t+1}=w_t-\eta,\nabla_w E_{B_t}(w_t).
+]
+Il gradiente è rumoroso ma gli aggiornamenti sono più frequenti e meno costosi per passo. La scelta di learning rate, dimensione batch e criterio di arresto influenza la stabilità.</p>
+<h2>Esempio di neurone</h2>
+<p>Con (w=(2,-1)), (x=(3,1)), (b=-2), si ottiene (a=2\cdot3-1\cdot1-2=3). Con ReLU, (h=3); con sigmoid, (h\approx0.953).</p>
+<h2>Limite documentale</h2>
+<p>Il PDF disponibile è <strong>Neural Networks I</strong> e copre i fondamenti introduttivi. Non contiene da solo un corso completo su backpropagation avanzata, CNN, RNN o attention/Transformers. Questi argomenti non vengono spacciati per spiegati integralmente in questo modulo.</p>
+</section>
+<div class="chapter"><h2>Limiti e copertura documentale</h2><ul><li>La guida copre le 11 dispense PDF disponibili, non eventuali lezioni o materiali non caricati.</li><li>Il PDF 11 è Neural Networks I: non costituisce da solo copertura completa di CNN, RNN e Transformers.</li><li>Non sono stati forniti fogli di esercizi ufficiali separati per Machine Learning. Gli esempi svolti e le domande sono materiale didattico originale.</li><li>Per dimostrazioni o convenzioni specifiche del docente, prevalgono le slide originali.</li></ul></div>
+</article></main></body></html>
